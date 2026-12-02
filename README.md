@@ -1,8 +1,10 @@
 # GESLIC — Sistema de Gestão de Licenças de Software e Apólices
 
-Sistema do Instituto Prístino especificado na ERS versão 2.6 (a versão 2.4 está em `docs/ERS_GESLIC_v2.4.pdf`).
+Sistema do Instituto Prístino especificado na ERS versão 3.0: `docs/ERS_GESLIC_v3.0.pdf`, com o
+`.docx` editável ao lado e as figuras (diagramas, modelos, telas e protótipos) em arquivos separados
+em `docs/ERS_GESLIC_v3.0_figuras` (veja "Documentação").
 
-Os identificadores do código seguem a numeração da ERS 2.6: funções básicas
+Os identificadores do código seguem a numeração da ERS (a mesma desde a versão 2.6): funções básicas
 RF_B1 a RF_B10; projetos são a função fundamental RF_F1; licenças, RF_F2 a
 RF_F7; apólices, RF_F8 a RF_F11; documentos, RF_F12; situações e avisos,
 RF_F13; auditoria, RF_F14; autorizações, RF_F15; financiador da apólice,
@@ -56,7 +58,7 @@ geslic/
 │       └── styles/              CSS global
 │
 ├── database/                    schema.sql, seed.sql, seed_dev.sql, migrations/ e README do banco
-├── docs/                        ERS e documentos da fase de planejamento
+├── docs/                        ERS 3.0 (PDF e Word) e as figuras em arquivos separados
 └── package.json                 atalhos install:all, dev, db:*, admin:redefinir, test e build
 ```
 
@@ -65,6 +67,18 @@ Uma requisição percorre: `routes/` (exige sessão e a permissão da operação
 grava o histórico) → resposta. Regras violadas lançam `AppError`, que o
 `errorHandler` transforma em 400 (`erros` por campo), 401, 403, 404, 409, 429
 ou 501 (`mensagem` e `codigo`).
+
+## Documentação
+
+| Arquivo | Conteúdo |
+|---|---|
+| `docs/ERS_GESLIC_v3.0.pdf` | Especificação de Requisitos de Software, versão 3.0 (dezembro de 2026) |
+| `docs/ERS_GESLIC_v3.0.docx` | a mesma ERS, editável |
+| `docs/ERS_GESLIC_v3.0_figuras/` | as 86 figuras da ERS, uma por arquivo, com o número e a legenda: casos de uso, modelo conceitual, modelo relacional, diagramas de sequência e de classes, telas implementadas e protótipos; o `LEIAME.md` da pasta lista todas |
+
+Na ERS 3.0, o modelo conceitual e o modelo relacional (seções 3.2 e 3.3) seguem o banco deste
+repositório (`database/schema.sql`). As tabelas de autorizações e do financiamento de apólices
+aparecem no modelo, mas ainda não no banco: são o projeto de funções em desenvolvimento.
 
 ## Como rodar
 
@@ -102,7 +116,7 @@ npm run db:reset            # APAGA o banco e recria tudo (aceita -- --exemplos)
 
 | Arquivo / etapa | Conteúdo |
 |---|---|
-| `schema.sql` | as tabelas do modelo relacional (base da ERS 2.4, com sessões e recuperação de senha e, da ERS 2.6, o que as funções básicas usam: coordenador e datas efetivas, campos por categoria do bem, preferências por tipo e prazo, solicitações de ajuste e presença) |
+| `schema.sql` | as tabelas do modelo relacional da ERS 3.0 (seção 3.3) já implementadas, com sessões e recuperação de senha e o que as funções básicas usam: coordenador e datas efetivas, campos por categoria do bem, preferências por tipo e prazo, solicitações de ajuste e presença |
 | `seed.sql` | perfis Administrador e Operador, catálogo de permissões com a matriz fixa por perfil (RN21, RN41) e os tipos de aviso (RN24) |
 | usuário `admin` | Administrador, com a senha de `ADMIN_SENHA` (`geslic123` em desenvolvimento). Com `ADMIN_SENHA` vazia, recebe senha provisória, mostrada uma vez, com troca obrigatória no primeiro acesso |
 | `seed_dev.sql` | só com exemplos: 4 setores (NUGEO, Onça, CAOMA e ADMINISTRATIVO) com coordenadores, 11 colaboradores (1 desligado; Marina, Carlos, Juliana e Pedro em dois setores), 15 equipamentos, 7 projetos (4 com setor responsável), 3 licenças alocadas, 4 fornecedores e seguradoras, 5 softwares, 4 bens seguráveis, 5 tipos de seguro com coberturas e 2 apólices de exemplo (o drone DJI Mavic 3 é coberto pelas duas, RN40) |
@@ -340,15 +354,16 @@ está indisponível e por quê.
 Definida pela RN21, pelo Quadro 7 e pela RF_S7 da ERS, gravada nas tabelas
 `permissao` e `perfil_permissao` e aplicada na API (`exigirPermissao` nas
 rotas). A interface usa a mesma matriz para o menu, os botões e o bloqueio de
-acesso pela URL.
+acesso pela URL. Nenhum cadastro é excluído: o `DELETE` responde 405 e o caminho é inativar,
+desligar ou encerrar (RN22; veja "Revisões funcionais").
 
 | Função / tela | Acesso à página | Consultar | Incluir | Alterar | Excluir | Ações do domínio |
 |---|---|---|---|---|---|---|
-| Cadastros RF_B1 a RF_B7 | ambos (`cadastro.consultar`) | ambos | ambos (`cadastro.incluir`) | **Admin** (`cadastro.alterar`) | **Admin** (`cadastro.excluir`) | inativar com data efetiva: ambos (`cadastro.inativar`); reativar: **Admin** (`cadastro.alterar`) |
-| RF_B3 Equipamentos | ambos | ambos | ambos | **Admin** | **Admin** | inativar (descarte, RN08, com data efetiva e motivo): ambos |
-| RF_B4 Colaboradores | ambos | ambos | ambos | **Admin** | **Admin** | desligar (com data efetiva, RN07): **Admin** (`cadastro.alterar`) |
+| Cadastros RF_B1 a RF_B7 | ambos (`cadastro.consultar`) | ambos | ambos (`cadastro.incluir`) | **Admin** (`cadastro.alterar`) | ninguém (RN22) | inativar com data efetiva: ambos (`cadastro.inativar`); reativar: **Admin** (`cadastro.alterar`) |
+| RF_B3 Equipamentos | ambos | ambos | ambos | **Admin** | ninguém | inativar (descarte, RN08, com data efetiva e motivo): ambos |
+| RF_B4 Colaboradores | ambos | ambos | ambos | **Admin** | ninguém | desligar (com data efetiva, RN07): **Admin** (`cadastro.alterar`) |
 | RF_B10 Solicitações de ajuste (no painel) | ambos (`painel.consultar`) | ambos: todas, de todos os operadores | emitir: **Operador** (`ajuste.solicitar`) | — | — | concluir e indicar presença: **Admin** (`ajuste.concluir`) |
-| RF_F1 Projetos | ambos | ambos | ambos | **Admin** | **Admin** | prorrogar (`projeto.prorrogar`) e encerrar (`projeto.encerrar`): ambos |
+| RF_F1 Projetos | ambos | ambos | ambos | **Admin** | ninguém | prorrogar (`projeto.prorrogar`) e encerrar (`projeto.encerrar`): ambos |
 | Licenças RF_F2 a RF_F7, RF_S2 | ambos (`licenca.consultar`) | ambos | registrar: ambos (`licenca.registrar`) | correção: **Admin** | **Admin** | movimentar, renovar e inativar: ambos; confirmar exceção (`excecao.confirmar`): ambos |
 | Apólices RF_F8 a RF_F11, RF_S4 | ambos (`apolice.consultar`) | ambos | registrar e vincular itens: ambos | correção: **Admin** | **Admin** | renovar e cancelar: ambos |
 | Documentos PDF RF_F12 | — | ambos (`documento.gerenciar`) | anexar: ambos | — | — | — |
@@ -490,24 +505,24 @@ mais largas (bens, equipamentos) rolam na horizontal dentro do próprio cartão.
 
 Todas seguem o padrão: listar com filtros, consultar, incluir, corrigir (só
 Administrador), inativar com data efetiva (RN37), reativar (só
-Administrador) e excluir só sem vínculos (RN22: a resposta 409 diz quais
-vínculos impedem e orienta a inativar). Toda escrita grava o histórico com a
+Administrador), sem exclusão (RN22: o `DELETE` responde 405 e orienta a
+inativar). Toda escrita grava o histórico com a
 conta responsável, a data efetiva e a data e a hora do registro.
 
 | Função | Endpoints (`/api`) | Regras principais |
 |---|---|---|
-| RF_B1 Fornecedores e seguradoras | `/fornecedores` | CNPJ obrigatório e único (14 dígitos); tipo software ou seguradora, que não muda contra os vínculos; com licenças ou apólices, não exclui |
-| RF_B2 Softwares | `/softwares`, `/softwares/categorias` | nome + versão não se repetem (RN19); observações; quantas licenças cada um tem; com licença, não exclui |
-| RF_B3 Equipamentos | `/equipamentos`, `/:id/previa-inativacao` | etiquetas (RN20); inativar = descarte com data efetiva e motivo: as instâncias não transferíveis ficam inativas na mesma data e os vínculos delas terminam (RN08); com licença alocada ou apólice, não exclui |
+| RF_B1 Fornecedores e seguradoras | `/fornecedores` | CNPJ obrigatório e único (14 dígitos); tipo software ou seguradora, que não muda contra os vínculos |
+| RF_B2 Softwares | `/softwares`, `/softwares/categorias` | nome + versão não se repetem (RN19); observações; quantas licenças cada um tem |
+| RF_B3 Equipamentos | `/equipamentos`, `/:id/previa-inativacao` | etiquetas (RN20); inativar = descarte com data efetiva e motivo: as instâncias não transferíveis ficam inativas na mesma data e os vínculos delas terminam (RN08) |
 | RF_B4 Colaboradores | `/colaboradores` (filtros: busca, id_setor, projeto, situacao), `/ativos`, `/homonimos`, `/:id/previa-desligamento`, `/:id/desligamento` | um ou mais setores por colaborador (`ids_setores`, ao menos um; `nome_setor` traz os nomes em ordem alfabética); filtro por setor encontra a pessoa em qualquer um dos seus setores; filtro por projeto (parte do nome ou do código); cada linha traz `participacoes` (código, nome e situação dos projetos); homônimo avisa e permite; e-mail repetido bloqueia (RN19); desligamento só pelo Administrador, com data efetiva: encerra as utilizações nessa data e deixa as instâncias ativas e vagas (RN07); quem coordenava um setor deixa de coordenar; na correção, o Administrador também marca os projetos de que a pessoa participa (`ids_projetos`): o responsável não sai do próprio projeto, desligado não entra em projeto novo e cada projeto afetado ganha um evento no histórico (RN38) |
 | RF_B5 Setores | `/setores`, `/ativos` | coordenador é colaborador ativo; contagem de colaboradores, equipamentos e bens; inativação com data efetiva (também pela edição do Administrador) |
-| RF_B6 Bens seguráveis | `/bens-seguraveis` | campos por categoria (RN20, ERS 2.7): obrigatórios a placa do veículo (única), o número de série do drone e do equipamento e o endereço do imóvel; Renavam, ano/modelo, matrícula e área opcionais; sem campo de projeto: apólices e projetos financiadores aparecem na listagem e no painel (RN40, CA18); equipamentos da RF_B3 (computadores) são outro cadastro, não são segurados e não aparecem aqui |
+| RF_B6 Bens seguráveis | `/bens-seguraveis` | campos por categoria (RN20): obrigatórios a placa do veículo (única), o número de série do drone e do equipamento e o endereço do imóvel; Renavam, ano/modelo, matrícula e área opcionais; sem campo de projeto: apólices e projetos financiadores aparecem na listagem e no painel (RN40, CA18); equipamentos da RF_B3 (computadores) são outro cadastro, não são segurados e não aparecem aqui |
 | RF_B7 Tipos de seguro e coberturas | `/tipos-seguro`, `/:id/coberturas`, `/coberturas/:id` | descrição única; coberturas incluídas, renomeadas, inativadas e reativadas no painel do tipo; cobertura usada em apólice só é inativada |
 | RF_B8 Contas e perfis | `/usuarios`, `/usuarios/transferencia-administrador`, `/perfis`, `/conta` | veja "Contas de acesso" |
 | RF_B9 Preferências de notificação | `GET/PUT /conta/preferencias` | por tipo de aviso: ativo ou não e um ou mais prazos (dias, semanas ou meses; até 5) para vencimentos, término de projeto e lembrete da autorização pendente; o aviso de conta aguardando aprovação só existe para o Administrador; padrões: seis meses e um mês nos vencimentos e no término, uma semana no lembrete (RN24) |
 | RF_B10 Solicitações de ajuste | `/solicitacoes-ajuste`: `/painel`, `/entidades`, `/opcoes`, `/:id`, `/:id/conclusao`, `/:id/presenca` | o Operador emite pelo painel ou pelo atalho no cadastro; todos acompanham; o Administrador abre o cadastro já selecionado, corrige e conclui; só Pendente e Concluída; presença "visualizando"/"atualizando" informativa, sem bloqueio (RN42); a primeira conclusão prevalece e a segunda recebe 409 com quem concluiu e quando (RN36, CA14); conclusão imutável também no banco (gatilho) |
 
-**Decisões confirmadas na ERS 2.7** (antes eram decisões da implementação a
+**Decisões confirmadas na ERS 2.7 e mantidas na 3.0** (antes eram decisões da implementação a
 confirmar com o Instituto):
 
 - **Desligamento de colaborador** só pelo Administrador, como no Protótipo 8.
@@ -587,8 +602,8 @@ Migração: `004_revisoes_funcionais.sql` (só acrescenta colunas).
 - **Fonte financiadora:** texto livre; a lista de sugestões só existe quando
   há fontes já usadas, para o navegador não mostrar uma seta sem opções.
 
-As decisões sobre esses pontos estão na ERS 2.7 (`docs/ERS_GESLIC_v2.7.docx`,
-regras RN22 e RN43 a RN45) e foram implementadas com a migração
+As decisões sobre esses pontos entraram na ERS 2.7 e seguem na 3.0
+(regras RN22 e RN43 a RN45) e foram implementadas com a migração
 `005_decisoes_ers27.sql`: setor responsável opcional no projeto; solicitação
 recusada preservada; responsável incluído como participante nos projetos já
 cadastrados, com registro no histórico; senha provisória de sete dias; e
@@ -633,13 +648,16 @@ vínculos existentes foram copiados antes de a coluna sair.
   desta versão. O e-mail é usado **só** na recuperação de senha. A senha
   provisória gerada pelo Administrador, prevista no Protótipo 13, também
   existe, inclusive para quando o SMTP não estiver configurado.
+- **Desfazer (RN47):** a ERS 3.0 prevê o aviso com o botão Desfazer depois
+  de incluir ou alterar um cadastro. Ele ainda não está nesta versão do
+  código.
 
 ---
 
 # RF_B3 — Gerenciar equipamentos
 
-Autor: Rafael Celestino Tomiazi. Especificação: ERS 2.5 reordenada (RF_B3, RN08, RN20,
-RN22 e protótipo 7).
+Autor: Rafael Celestino Tomiazi. Especificação: ERS 3.0 (RF_B3, RN08, RN20,
+RN22, RN46 e Tela 7).
 
 ## Endpoints
 
@@ -650,7 +668,6 @@ RN22 e protótipo 7).
 | POST | `/api/equipamentos` | `cadastro.incluir` |
 | POST | `/api/equipamentos/:id/inativacao` | `cadastro.inativar` (Operador e Administrador) |
 | PUT | `/api/equipamentos/:id` | `cadastro.alterar` (Administrador) |
-| DELETE | `/api/equipamentos/:id` | `cadastro.excluir` (Administrador) |
 
 Como o equipamento é especialização de bem no modelo relacional, toda escrita
 grava nas duas tabelas dentro de uma transação, junto com o evento do
@@ -665,7 +682,7 @@ histórico.
 | Comparação sem diferenciar maiúsculas, minúsculas e espaços extras | RN19 |
 | Identificação, tipo e setor obrigatórios | RF_B3 |
 | Equipamento de uso geral não tem responsável nominal | RF_B3 |
-| Exclusão bloqueada quando o equipamento já recebeu licença | RN22 |
+| Sem exclusão: o equipamento é inativado (descarte), com data efetiva | RN22, RN37 |
 | Ao inativar, instâncias não transferíveis alocadas ficam inativas | RN08 |
 
 ## Dados de demonstração
@@ -680,8 +697,8 @@ histórico.
 
 # RF_F1 — Gerenciar projetos institucionais
 
-Autor: Diogo Noboru Kamino. Especificação: ERS 2.5 reordenada (RF_F1, RN17, RN18, RN19,
-RN21, RN22 e protótipo 10).
+Autor: Diogo Noboru Kamino. Especificação: ERS 3.0 (RF_F1, RN17, RN18, RN19,
+RN21, RN22, RN38, RN43 e Tela 10).
 
 ## Endpoints
 
@@ -693,7 +710,6 @@ RN21, RN22 e protótipo 10).
 | POST | `/api/projetos/:id/prorrogacao` | `projeto.prorrogar` (Operador e Administrador) |
 | POST | `/api/projetos/:id/encerramento` | `projeto.encerrar` (Operador e Administrador) |
 | PUT | `/api/projetos/:id` | `cadastro.alterar` (Administrador) |
-| DELETE | `/api/projetos/:id` | `cadastro.excluir` (Administrador) |
 
 ## Validações
 
@@ -710,8 +726,8 @@ RN21, RN22 e protótipo 10).
 | Prorrogação só para projeto em andamento e para data posterior ao término atual | RF_F1 |
 | Encerramento manual, com data não anterior ao início e não futura | RN17 |
 | Encerrar não transfere, renova nem cancela licenças e instâncias | RN18 |
-| Alterar e excluir somente pelo Administrador | RN21 |
-| Exclusão bloqueada com licenças, instâncias ou participantes vinculados | RN22 |
+| Alterar somente pelo Administrador | RN21 |
+| Sem exclusão: o projeto é encerrado e pode ser reaberto | RN22 |
 
 No histórico, a data efetiva do encerramento é a data informada, e não a do
 registro.
@@ -730,6 +746,6 @@ padrão de 6 meses, RN24) e os recursos vinculados de cada projeto.
 - 1023 CAOMA 2025–2026: termina em poucos meses (aviso amarelo)
 - 1301 Monitoramento do Rio Paraná: em andamento com término vencido (aviso vermelho)
 - 1022 CAOMA 2024–2025: encerrado, com licença ainda vinculada (RN18)
-- 1450 Educação Ambiental nas Escolas: sem vínculos, pode ser excluído
+- 1450 Educação Ambiental nas Escolas: sem vínculos
 - 0007 Programa Prístino: sem término previsto
 - códigos livres para cadastrar na hora: 1500 em diante

@@ -1,12 +1,15 @@
 # Banco de dados
 
 Scripts SQL do GESLIC, para **MySQL 8.0.16 ou superior** (necessário para as
-restrições `CHECK`). O modelo segue o modelo relacional da ERS 2.4 (seção 3.3),
-com as tabelas de sessão e de recuperação de senha da autenticação.
+restrições `CHECK`). O modelo segue o modelo relacional da ERS 3.0 (seção 3.3,
+Figuras 4 a 7, em `docs/`), com as tabelas de sessão e de recuperação de senha da autenticação.
+As tabelas de autorizações (`autorizacao`, `autorizacao_item`, `reserva_autorizacao`,
+`resultado_autorizacao`) e `financiamento_apolice` estão no modelo, mas ainda não no banco: entram
+com as funções que as usam.
 
 | Arquivo | Conteúdo |
 |---|---|
-| `schema.sql` | 30 tabelas e 2 gatilhos: as 28 tabelas do modelo da ERS, mais `sessao` e `recuperacao_senha`, já no formato da última migração |
+| `schema.sql` | 35 tabelas e 4 gatilhos, já no formato da última migração |
 | `seed.sql` | dados de referência: perfis Administrador e Operador, catálogo de permissões e a matriz da RN21 |
 | `seed_dev.sql` | dados de exemplo para desenvolvimento e apresentação: quatro setores (NUGEO, Onça, CAOMA e ADMINISTRATIVO), colaboradores (alguns em mais de um setor), equipamentos, projetos, fornecedores, softwares e licenças com instâncias alocadas |
 | `migrations/NNN_*.sql` | mudanças incrementais para atualizar bancos já existentes, sem apagar dados |
@@ -176,8 +179,8 @@ erDiagram
 
 | Tema | Decisão | Motivo |
 |---|---|---|
-| Nomes mantidos | `equipamento.id_equipamento` (modelo: `id_bem`), `equipamento.tipo`, `colaborador.ativo` e `licenca.nome_software` | o código da RF_B3 já usa esses nomes; `nome_software` sai quando a RF_F2 passar a usar `software` |
-| Situação da conta | `usuario.situacao` (pendente, ativo, inativo) no lugar do booleano `ativo` | o autocadastro precisa do estado "aguardando aprovação"; contas não são excluídas, para preservar o histórico (RN27) |
+| Nomes | `equipamento.id_equipamento`, `equipamento.tipo` e `colaborador.ativo` são os nomes do modelo desde a ERS 3.0; `licenca.nome_software` fica fora do modelo | `nome_software` sai quando a RF_F2 passar a usar `software` |
+| Situação da conta | `usuario.situacao` (pendente, recusada, ativo, inativo) no lugar do booleano `ativo` | o autocadastro precisa do estado "aguardando aprovação"; contas não são excluídas, para preservar o histórico (RN27) |
 | Conta e colaborador | `usuario.id_colaborador` opcional e único | a ERS separa conta de acesso e cadastro de pessoa: nenhum cria o outro |
 | Senhas e tokens | senha só como hash scrypt; tokens de sessão e de recuperação só como SHA-256 | quem lê o banco não consegue entrar nem redefinir senhas |
 | Permissões | catálogo por operação (`cadastro.alterar`, `projeto.encerrar`...), com `exclusiva_administrador` | permissões configuráveis (Quadro 7) sem permitir dar ao Operador o que a RN21 reserva ao Administrador |
@@ -187,9 +190,9 @@ erDiagram
 
 ## Integridade e convenções
 
-- **Exclusão:** cadastros com vínculos não são excluídos, apenas inativados ou
-  encerrados (RN22). A aplicação confere os vínculos antes, e as chaves
-  estrangeiras garantem no banco.
+- **Exclusão:** nenhum cadastro é excluído pela aplicação: o `DELETE` da API
+  responde 405 e o caminho é inativar, desligar ou encerrar (RN22). As chaves
+  estrangeiras protegem os vínculos também no banco.
 - **Transações:** cada operação grava os dados e o evento do histórico na
   mesma transação.
 - **Nomes:** tabelas e colunas em português, minúsculas e `snake_case`;
