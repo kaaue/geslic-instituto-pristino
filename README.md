@@ -1,5 +1,31 @@
 # GESLIC — Sistema de Gestão de Licenças de Software e Apólices
 
+## GRUPO X
+
+Prática em Engenharia de Software I (PES I), turma 7PPA, 2º semestre de 2026, Unoeste.
+Professora: Aglae Pereira Zaupa. Projeto de extensão para o Instituto Prístino (Belo Horizonte, MG).
+
+| Integrante | RA | GitHub |
+|---|---|---|
+| Diogo Noboru Kamino | 9332324026 | [diogokamino](https://github.com/diogokamino) |
+| Rafael Celestino Tomiazi | 9332323992 | [RafaelTomiazi](https://github.com/RafaelTomiazi) |
+| Walyson Kaue Garbo | — | [kaaue](https://github.com/kaaue) |
+
+## Descrição do projeto
+
+O controle das licenças de software e das apólices de seguro do Instituto Prístino estava
+disperso em planilhas, documentos, mensagens de correio eletrônico e nos próprios equipamentos.
+O GESLIC é um sistema web, usado na rede interna do Instituto, que reúne esse controle num só lugar: cadastros de fornecedores
+e seguradoras, softwares, equipamentos, colaboradores, setores, projetos institucionais, bens
+seguráveis e tipos de seguro; licenças com as instâncias alocadas a equipamentos, colaboradores
+e projetos; apólices com os bens cobertos e o projeto financiador; documentos em PDF; avisos de
+vencimento; relatórios; e um histórico imutável de tudo o que foi feito, por quem e quando.
+
+O acesso é por login, com dois perfis: Administrador (as gestoras do Instituto), que gerencia
+contas, corrige cadastros e consulta relatórios e auditoria, e Operador, que registra as
+operações do dia a dia e pede ajustes de cadastro ao Administrador. Nenhum cadastro é excluído:
+registros são inativados com data efetiva e podem ser reativados, preservando o histórico (RN22).
+
 Sistema do Instituto Prístino especificado na ERS versão 3.0: `docs/ERS_GESLIC_v3.0.pdf`, com o
 `.docx` editável ao lado e as figuras (diagramas, modelos, telas e protótipos) em arquivos separados
 em `docs/ERS_GESLIC_v3.0_figuras` (veja "Documentação").
@@ -13,12 +39,25 @@ As funções básicas (RF_B1 a RF_B10) estão implementadas; licenças, apólice
 autorizações, os demais blocos do painel, relatórios e a central de
 notificações ainda não (veja "O que está pronto e o que está só estruturado").
 
+## O que há neste repositório
+
+| Caminho | Conteúdo |
+|---|---|
+| `docs/ERS_GESLIC_v3.0.pdf` | Especificação de Requisitos de Software (ERS) final, versão 3.0 |
+| `docs/ERS_GESLIC_v3.0.docx` | a mesma ERS, editável |
+| `docs/ERS_GESLIC_v3.0_figuras/` | as 86 figuras da ERS em arquivos separados, listadas no `LEIAME.md` da pasta |
+| `backend/` | API em Node.js com Express (MVC: rotas, controllers, models e middlewares) e testes automatizados |
+| `frontend/` | interface em React com Vite (páginas, componentes e serviços) |
+| `database/` | banco MySQL 8: `schema.sql`, dados de referência, dados de exemplo, migrações e README do modelo |
+| `.github/workflows/ci.yml` | integração contínua: testes do backend e build do frontend a cada envio |
+| `package.json` | atalhos para instalar, criar o banco e subir o sistema (veja "Como rodar") |
+
+## Autoria das funções
+
 | Função | Autor |
 |---|---|
 | RF_B3 Gerenciar equipamentos | Rafael Celestino Tomiazi |
 | RF_F1 Gerenciar projetos institucionais | Diogo Noboru Kamino |
-
-Disciplina: Prática em Engenharia de Software I — 7PPA, Unoeste, 2/2026
 
 ## Tecnologias
 
