@@ -93,9 +93,14 @@ test('RF_B4: homônimo é avisado e permitido; e-mail repetido é bloqueado (RN1
   // Juliana está em dois setores: os nomes vêm juntos, em ordem alfabética
   assert.equal(homonimos.corpo[0].nome_setor, 'CAOMA, Onça');
 
-  const repetido = await op.post('/colaboradores', { nome: 'Juliana Moreira', id_setor: 4, email: 'juliana.moreira@pristino.org.br' });
+  const repetido = await op.post('/colaboradores', { nome: 'Juliana Moreira', id_setor: 4, email: 'juliana.moreira@institutopristino.org.br' });
   assert.equal(repetido.status, 400);
   assert.equal(repetido.corpo.erros.email, 'Este e-mail já pertence a outro colaborador.');
+
+  // o e-mail do colaborador, quando informado, é o institucional
+  const externo = await op.post('/colaboradores', { nome: 'Pessoa Externa', id_setor: 4, email: 'pessoa@gmail.com' });
+  assert.equal(externo.status, 400);
+  assert.match(externo.corpo.erros.email, /nome@institutopristino\.org\.br/);
 
   const homonima = await op.post('/colaboradores', { nome: 'Juliana Moreira', id_setor: 4, cargo: 'Técnica de campo' });
   assert.equal(homonima.status, 201);

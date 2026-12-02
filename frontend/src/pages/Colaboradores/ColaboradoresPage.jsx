@@ -30,6 +30,7 @@ import { colaboradorCadastro as servico } from '../../services/colaboradorServic
 import { listarSetores } from '../../services/setorService';
 import { listarProjetos } from '../../services/projetoService';
 import { dataDaApi } from '../../utils/mascaras';
+import EntradaEmailInstitucional from '../../components/common/EntradaEmailInstitucional.jsx';
 
 const FILTROS = { busca: '', id_setor: '', projeto: '', situacao: '' };
 
@@ -107,8 +108,9 @@ function FormularioColaborador({ registro, setores, controle, aoSalvar, ehOperad
       </Campo>
       <SeletorSetores setores={opcoesSetor} selecionados={form.ids_setores} erro={erros.ids_setores}
         aoMudar={(ids) => setForm((atual) => ({ ...atual, ids_setores: ids }))} />
-      <Campo rotulo="E-mail" erro={erros.email}>
-        <input type="email" value={form.email} maxLength={120} onChange={mudar('email')} className={comErro('email')} />
+      <Campo rotulo="E-mail institucional" erro={erros.email} dica="Opcional. Digite só o nome; o domínio é fixo.">
+        <EntradaEmailInstitucional valor={form.email} aoMudar={(email) => setForm({ ...form, email })}
+          comErro={Boolean(erros.email)} />
       </Campo>
       {registro && (
         <fieldset className="campo campo-setores">

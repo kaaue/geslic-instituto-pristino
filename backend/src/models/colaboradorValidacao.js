@@ -2,7 +2,7 @@
 // Cadastro mínimo (seção 2.3.2, privacidade): nome, setores, cargo e e-mail.
 // O colaborador pode estar em mais de um setor (ids_setores); ao menos um.
 
-const { normalizarTexto, textoLimitado, FORMATO_EMAIL } = require('../utils/normalizacao');
+const { normalizarTexto, textoLimitado, problemaNoEmailInstitucional } = require('../utils/normalizacao');
 const { lerSetores } = require('./colaboradorSetor');
 
 function validarColaborador(corpo) {
@@ -16,7 +16,11 @@ function validarColaborador(corpo) {
   else if (nome.length > 120) erros.nome = 'O nome deve ter no máximo 120 caracteres.';
 
 
-  if (email && (email.length > 120 || !FORMATO_EMAIL.test(email))) erros.email = 'Informe um e-mail válido.';
+  // e-mail opcional; quando informado, é o institucional (nome@institutopristino.org.br)
+  if (email) {
+    const problema = problemaNoEmailInstitucional(email);
+    if (problema) erros.email = problema;
+  }
 
   // Projetos de que participa: lista de ids, sem repetição. Ausente, as
   // participações ficam como estão (só a correção, do Administrador, as usa).

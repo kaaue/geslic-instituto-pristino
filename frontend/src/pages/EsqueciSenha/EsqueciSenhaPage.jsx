@@ -51,6 +51,7 @@ export default function EsqueciSenhaPage() {
             <input
               type="email"
               value={email}
+              placeholder="nome@institutopristino.org.br"
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
               autoFocus

@@ -49,7 +49,7 @@ npm run admin:redefinir     # aplica a senha de ADMIN_SENHA à conta "admin"
 | `admin` | Administrador | `ADMIN_SENHA` do `.env` (desenvolvimento: `geslic123`) | ativa | `db:setup`, `db:migrate` (se não houver Administrador) |
 | `ana.ribeiro` | Administrador | `SENHA_USUARIOS_TESTE` (padrão `Geslic2026`) | ativa | `db:setup:exemplos` |
 | `carlos.alves` | Operador | `SENHA_USUARIOS_TESTE` (padrão `Geslic2026`) | ativa | `db:setup:exemplos` |
-| `operador` | Operador | `OPERADOR_SENHA` do `.env` (desenvolvimento: `geslic123`) | ativa | `db:setup:exemplos` (colaborador Pedro Henrique Matos) |
+| `operator` | Operador | `OPERADOR_SENHA` do `.env` (desenvolvimento: `geslic123`) | ativa | `db:setup:exemplos` (colaborador Pedro Henrique Matos) |
 
 Com `ADMIN_SENHA` vazia, o `admin` recebe uma senha provisória, mostrada uma
 única vez no terminal, com troca obrigatória no primeiro acesso. Com
@@ -72,6 +72,7 @@ o `db:setup` só as registra como aplicadas.
 | `004_revisoes_funcionais.sql` | revisões funcionais: `usuario.senha_provisoria_expira_em` (prazo da senha provisória) e `cadastro_id_setor`/`cadastro_cargo` (setor e cargo informados na solicitação de acesso). Só acrescenta colunas |
 | `005_decisoes_ers27.sql` | decisões da ERS 2.7: `projeto.id_setor` (setor responsável, opcional); situação `recusada` em `usuario` (a solicitação recusada é preservada); inclusão do responsável entre os participantes dos projetos existentes, com um evento no histórico por projeto. Nada é apagado |
 | `006_colaborador_varios_setores.sql` | colaborador em mais de um setor: tabela `colaborador_setor` (N:N), com o setor atual de cada colaborador copiado para ela antes de `colaborador.id_setor` sair |
+| `007_email_institutopristino.sql` | só dados: os e-mails `@pristino.org.br` de contas e colaboradores passam a `@institutopristino.org.br` (o nome antes do @ não muda) e a conta de exemplo `operador` passa a se chamar `operator`, se existir. Fornecedores não mudam |
 
 As duas migrações foram conferidas assim:
 

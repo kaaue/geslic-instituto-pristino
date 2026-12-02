@@ -10,22 +10,22 @@ import { Link } from 'react-router-dom';
 import PaginaAutenticacao from '../../components/common/PaginaAutenticacao.jsx';
 import Campo from '../../components/common/Campo.jsx';
 import CampoSenha from '../../components/common/CampoSenha.jsx';
+import EntradaEmailInstitucional from '../../components/common/EntradaEmailInstitucional.jsx';
 import { solicitarAcesso, setoresDaSolicitacao } from '../../services/authService';
 import { mensagemDeErro } from '../../services/api';
 import { errosDeSenha } from '../../utils/senha';
+import { DOMINIO_INSTITUCIONAL, mascaraLogin } from '../../utils/mascaras';
 
 const VAZIO = { nome: '', email: '', login: '', id_setor: '', cargo: '', senha: '', confirmacao: '' };
 const FORMATO_LOGIN = /^[a-z0-9][a-z0-9._-]{2,39}$/;
-const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Mesmas regras da API (models/usuarioValidacao.js); a API confere de novo
 function validar(form) {
   const erros = {};
   const nome = form.nome.trim();
   if (nome.length < 3) erros.nome = 'Informe o nome completo (ao menos 3 caracteres).';
-  if (!FORMATO_EMAIL.test(form.email.trim())) erros.email = 'Informe um e-mail válido.';
-  // RN41: somente o correio institucional (a API confere de novo)
-  else if (!form.email.trim().toLowerCase().endsWith('@pristino.org.br')) erros.email = 'Use o e-mail institucional (@pristino.org.br).';
+  // RN41: somente o correio institucional; a máscara já fixa o domínio
+  if (!form.email) erros.email = `Informe o seu e-mail institucional (nome${DOMINIO_INSTITUCIONAL}).`;
   if (!FORMATO_LOGIN.test(form.login.trim().toLowerCase())) {
     erros.login = 'Use de 3 a 40 caracteres: letras minúsculas, números, ponto, hífen ou sublinhado.';
   }
@@ -45,7 +45,7 @@ export default function SolicitarAcessoPage() {
     setoresDaSolicitacao().then(setSetores).catch(() => setSetores([]));
   }, []);
 
-  const mudar = (campo) => (e) => setForm({ ...form, [campo]: e.target.value });
+  const mudar = (campo, mascara) => (e) => setForm({ ...form, [campo]: mascara ? mascara(e.target.value) : e.target.value });
 
   async function enviar(evento) {
     evento.preventDefault();
@@ -85,18 +85,18 @@ export default function SolicitarAcessoPage() {
     >
       {erro && <div className="mensagem mensagem-erro" role="alert">{erro}</div>}
       <form className="formulario-autenticacao" onSubmit={enviar} noValidate>
-        <Campo rotulo="Nome completo" erro={erros.nome}>
-          <input type="text" value={form.nome} onChange={mudar('nome')} autoComplete="name" className={erros.nome ? 'com-erro' : ''} />
-        </Campo>
         <div className="dupla">
-          <Campo rotulo="E-mail institucional" erro={erros.email} dica="Somente endereços @pristino.org.br são aceitos.">
-
-            <input type="email" value={form.email} onChange={mudar('email')} autoComplete="email" className={erros.email ? 'com-erro' : ''} />
+          <Campo rotulo="Nome completo" erro={erros.nome}>
+            <input type="text" value={form.nome} onChange={mudar('nome')} autoComplete="name" className={erros.nome ? 'com-erro' : ''} />
           </Campo>
           <Campo rotulo="Login" erro={erros.login} dica="Ex.: maria.silva">
-            <input type="text" value={form.login} onChange={mudar('login')} autoComplete="username" className={erros.login ? 'com-erro' : ''} />
+            <input type="text" value={form.login} onChange={mudar('login', mascaraLogin)} autoComplete="username" className={erros.login ? 'com-erro' : ''} />
           </Campo>
         </div>
+        <Campo rotulo="E-mail institucional" erro={erros.email} dica="Digite só o nome; o domínio é fixo.">
+          <EntradaEmailInstitucional valor={form.email} aoMudar={(email) => setForm({ ...form, email })}
+            autoComplete="email" comErro={Boolean(erros.email)} />
+        </Campo>
         <div className="dupla">
           <Campo rotulo="Setor" erro={erros.id_setor}>
             <select value={form.id_setor} onChange={mudar('id_setor')} className={erros.id_setor ? 'com-erro' : ''}>

@@ -19,7 +19,7 @@ test('autocadastro valida os campos no backend', async () => {
   assert.ok(r.corpo.erros.nome && r.corpo.erros.email && r.corpo.erros.login && r.corpo.erros.senha);
 
   const confirmacao = await t.cliente().post('/auth/cadastro', { id_setor: 1,
-    nome: 'Pessoa Válida', email: 'valida@pristino.org.br', login: 'pessoa.valida',
+    nome: 'Pessoa Válida', email: 'valida@institutopristino.org.br', login: 'pessoa.valida',
     senha: 'Valida2026', confirmacao: 'Valida2027'
   });
   assert.equal(confirmacao.status, 400);
@@ -28,7 +28,7 @@ test('autocadastro valida os campos no backend', async () => {
 
 test('autocadastro não aceita privilégios enviados pelo cliente', async () => {
   const r = await t.cliente().post('/auth/cadastro', { id_setor: 1,
-    nome: 'Quer Ser Admin', email: 'quer.admin@pristino.org.br', login: 'quer.admin',
+    nome: 'Quer Ser Admin', email: 'quer.admin@institutopristino.org.br', login: 'quer.admin',
     senha: 'Admin2026x', confirmacao: 'Admin2026x',
     id_perfil: await perfilId('Administrador'), perfil: 'Administrador', situacao: 'ativo', id_colaborador: 1
   });
@@ -42,7 +42,7 @@ test('autocadastro não aceita privilégios enviados pelo cliente', async () => 
 
 test('login e e-mail repetidos são recusados no autocadastro', async () => {
   const r = await t.cliente().post('/auth/cadastro', { id_setor: 1,
-    nome: 'Outra Pessoa', email: 'carlos.alves@pristino.org.br', login: 'admin',
+    nome: 'Outra Pessoa', email: 'carlos.alves@institutopristino.org.br', login: 'admin',
     senha: 'Outra2026x', confirmacao: 'Outra2026x'
   });
   assert.equal(r.status, 400);
@@ -51,7 +51,7 @@ test('login e e-mail repetidos são recusados no autocadastro', async () => {
 
 test('aprovação administrativa libera o acesso com o perfil escolhido e o vínculo validado', async () => {
   await t.cliente().post('/auth/cadastro', { id_setor: 1,
-    nome: 'Juliana Moreira', email: 'juliana.conta@pristino.org.br', login: 'juliana.moreira',
+    nome: 'Juliana Moreira', email: 'juliana.conta@institutopristino.org.br', login: 'juliana.moreira',
     senha: 'Juliana2026', confirmacao: 'Juliana2026'
   });
   const admin = await t.entrarAdmin();
@@ -76,7 +76,7 @@ test('aprovação administrativa libera o acesso com o perfil escolhido e o vín
 
 test('recusa preserva a solicitação como recusada, fica no histórico e uma nova solicitação a reaproveita', async () => {
   await t.cliente().post('/auth/cadastro', { id_setor: 1,
-    nome: 'Recusada Silva', email: 'recusada@pristino.org.br', login: 'recusada',
+    nome: 'Recusada Silva', email: 'recusada@institutopristino.org.br', login: 'recusada',
     senha: 'Recusada2026', confirmacao: 'Recusada2026'
   });
   const admin = await t.entrarAdmin();
@@ -94,11 +94,11 @@ test('recusa preserva a solicitação como recusada, fica no histórico e uma no
   assert.equal((await admin.post(`/usuarios/${id}/rejeicao`, {})).status, 409);
   // nova solicitação com o mesmo e-mail volta o mesmo pedido a pendente, com os dados novos
   const nova = await t.cliente().post('/auth/cadastro', { id_setor: 2, cargo: 'Estagiária',
-    nome: 'Recusada Silva Souza', email: 'recusada@pristino.org.br', login: 'recusada.souza',
+    nome: 'Recusada Silva Souza', email: 'recusada@institutopristino.org.br', login: 'recusada.souza',
     senha: 'Recusada2027', confirmacao: 'Recusada2027'
   });
   assert.equal(nova.status, 201);
-  const [depois] = await t.sql('SELECT id_usuario, situacao, login, cadastro_id_setor FROM usuario WHERE email = ?', ['recusada@pristino.org.br']);
+  const [depois] = await t.sql('SELECT id_usuario, situacao, login, cadastro_id_setor FROM usuario WHERE email = ?', ['recusada@institutopristino.org.br']);
   assert.deepEqual({ ...depois }, { id_usuario: id, situacao: 'pendente', login: 'recusada.souza', cadastro_id_setor: 2 });
 });
 
@@ -116,7 +116,7 @@ test('operador não acessa contas, perfis nem histórico, e não concede perfil 
   }
   // nem pela própria conta: Minha conta ignora perfil
   const proprio = await op.put('/conta', {
-    nome: 'Carlos Eduardo Alves', email: 'carlos.alves@pristino.org.br', id_perfil: await perfilId('Administrador')
+    nome: 'Carlos Eduardo Alves', email: 'carlos.alves@institutopristino.org.br', id_perfil: await perfilId('Administrador')
   });
   assert.equal(proprio.status, 200);
   assert.equal(proprio.corpo.usuario.perfil, 'Operador');
@@ -184,12 +184,18 @@ test('a matriz de perfis e permissões é explicativa e não editável (RN41, CA
   assert.equal((await op.get('/equipamentos')).status, 200);
 });
 
-test('contas usam e-mail @pristino.org.br e a aprovação registra quem aprovou (CA23)', async () => {
+test('contas usam e-mail @institutopristino.org.br e a aprovação registra quem aprovou (CA23)', async () => {
   const fora = await t.cliente().post('/auth/cadastro', { id_setor: 1,
     nome: 'Fora do Domínio', email: 'fora@gmail.com', login: 'fora.dominio', senha: 'Senha2026', confirmacao: 'Senha2026'
   });
   assert.equal(fora.status, 400);
-  assert.match(fora.corpo.erros.email, /pristino\.org\.br/);
+  assert.match(fora.corpo.erros.email, /nome@institutopristino\.org\.br/);
+  // o domínio antigo também é recusado
+  const antigo = await t.cliente().post('/auth/cadastro', { id_setor: 1,
+    nome: 'Domínio Antigo', email: 'antigo@pristino.org.br', login: 'dominio.antigo', senha: 'Senha2026', confirmacao: 'Senha2026'
+  });
+  assert.equal(antigo.status, 400);
+  assert.ok(antigo.corpo.erros.email);
 
   const admin = await t.entrarAdmin();
   const criar = await admin.post('/usuarios', { nome: 'Conta Externa', email: 'externa@empresa.com', login: 'externa', id_perfil: await perfilId('Operador') });
@@ -245,7 +251,7 @@ test('transferência de privilégios concede e revoga o Administrador numa só o
 test('Minha conta salva dados e senha num único bloco, conferindo a senha atual', async () => {
   const op = await t.entrarOperador();
   const errada = await op.put('/conta', {
-    nome: 'Carlos Eduardo Alves', email: 'carlos.alves@pristino.org.br',
+    nome: 'Carlos Eduardo Alves', email: 'carlos.alves@institutopristino.org.br',
     senha_atual: 'errada', senha: 'NovaSenha2026', confirmacao: 'NovaSenha2026'
   });
   assert.equal(errada.status, 400);
@@ -255,7 +261,7 @@ test('Minha conta salva dados e senha num único bloco, conferindo a senha atual
   assert.equal(antes.nome, 'Carlos Eduardo Alves');
 
   const ok = await op.put('/conta', {
-    nome: 'Carlos E. Alves', email: 'carlos.alves@pristino.org.br',
+    nome: 'Carlos E. Alves', email: 'carlos.alves@institutopristino.org.br',
     senha_atual: t.SENHAS.teste, senha: 'NovaSenha2026', confirmacao: 'NovaSenha2026'
   });
   assert.equal(ok.status, 200);
@@ -264,7 +270,7 @@ test('Minha conta salva dados e senha num único bloco, conferindo a senha atual
 
   // devolve nome e senha para os próximos testes
   const volta = await op.put('/conta', {
-    nome: 'Carlos Eduardo Alves', email: 'carlos.alves@pristino.org.br',
+    nome: 'Carlos Eduardo Alves', email: 'carlos.alves@institutopristino.org.br',
     senha_atual: 'NovaSenha2026', senha: t.SENHAS.teste, confirmacao: t.SENHAS.teste
   });
   assert.equal(volta.status, 200);
@@ -273,7 +279,7 @@ test('Minha conta salva dados e senha num único bloco, conferindo a senha atual
 test('conta criada pelo Administrador recebe senha provisória e precisa trocá-la', async () => {
   const admin = await t.entrarAdmin();
   const r = await admin.post('/usuarios', {
-    nome: 'Beatriz Nogueira', email: 'beatriz.conta@pristino.org.br', login: 'beatriz.nogueira',
+    nome: 'Beatriz Nogueira', email: 'beatriz.conta@institutopristino.org.br', login: 'beatriz.nogueira',
     id_perfil: await perfilId('Operador'), id_colaborador: 6
   });
   assert.equal(r.status, 201);

@@ -5,7 +5,7 @@
 // painel lateral da conta com as operações autorizadas (editar, perfil, senha
 // provisória, desativar ou reativar, transferir privilégios). As regras
 // (último Administrador, motivo ao conceder o perfil, encerramento de
-// sessões, e-mail @pristino.org.br, conta ligada a colaborador) são
+// sessões, e-mail @institutopristino.org.br, conta ligada a colaborador) são
 // aplicadas pela API; a tela explica e mostra o resultado que a API devolveu.
 // O painel inicial abre a aprovação direto por /contas?aprovar=ID.
 

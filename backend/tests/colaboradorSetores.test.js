@@ -1,6 +1,6 @@
 // Colaborador em mais de um setor (colaborador_setor, migração 006), filtro
 // de colaboradores pelo projeto, projetos de cada colaborador na listagem e
-// a conta de exemplo "operador".
+// a conta de exemplo "operator".
 
 const { test, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
@@ -41,7 +41,7 @@ test('inclusão e correção com vários setores; ao menos um é obrigatório', 
 
   // o Operador inclui com dois setores (repetidos contam uma vez)
   const novo = await op.post('/colaboradores', {
-    nome: 'Lívia Campos', cargo: 'Veterinária', email: 'livia.campos@pristino.org.br', ids_setores: [2, 3, 2]
+    nome: 'Lívia Campos', cargo: 'Veterinária', email: 'livia.campos@institutopristino.org.br', ids_setores: [2, 3, 2]
   });
   assert.equal(novo.status, 201);
   assert.equal(novo.corpo.nome_setor, 'CAOMA, Onça');
@@ -213,8 +213,8 @@ test('solicitação de acesso: um setor no pedido; na aprovação, um ou mais se
   assert.deepEqual(await setoresNoBanco(aprovada.corpo.id_colaborador), [1, 2]);
 });
 
-test('conta de exemplo "operador": perfil Operador, ligada a um colaborador, senha geslic123', async () => {
-  const op = await t.entrar('operador', 'geslic123');
+test('conta de exemplo "operator": perfil Operador, ligada a um colaborador, senha geslic123', async () => {
+  const op = await t.entrar('operator', 'geslic123');
   const eu = (await op.get('/auth/me')).corpo;
   const conta = eu.usuario || eu;
   assert.equal(conta.perfil, 'Operador');

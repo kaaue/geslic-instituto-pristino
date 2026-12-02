@@ -136,7 +136,7 @@ test('nenhum cadastro é excluído pela API: 405 para todos os perfis, vínculos
 test('conta criada junto com um colaborador novo, numa única operação', async () => {
   const admin = await t.entrarAdmin();
   const dados = {
-    nome: 'Helena Duarte', email: 'helena.duarte@pristino.org.br', login: 'helena.duarte',
+    nome: 'Helena Duarte', email: 'helena.duarte@institutopristino.org.br', login: 'helena.duarte',
     id_perfil: await perfilId('Operador'),
     colaborador_novo: { id_setor: 3, cargo: 'Bióloga' }
   };
@@ -153,13 +153,13 @@ test('conta criada junto com um colaborador novo, numa única operação', async
     `SELECT c.id_colaborador, c.email, cs.id_setor, c.cargo
        FROM colaborador c JOIN colaborador_setor cs ON cs.id_colaborador = c.id_colaborador
       WHERE c.nome = 'Helena Duarte'`);
-  assert.equal(colab.email, 'helena.duarte@pristino.org.br');
+  assert.equal(colab.email, 'helena.duarte@institutopristino.org.br');
   assert.equal(colab.id_setor, 3);
   assert.equal(r.corpo.conta.id_colaborador, colab.id_colaborador);
 
   // login repetido: nada é gravado, nem o colaborador
   const repetido = await admin.post('/usuarios', {
-    ...dados, nome: 'Outra Pessoa', email: 'outra.pessoa@pristino.org.br', colaborador_novo: { nome: 'Outra Pessoa', id_setor: 2 }
+    ...dados, nome: 'Outra Pessoa', email: 'outra.pessoa@institutopristino.org.br', colaborador_novo: { nome: 'Outra Pessoa', id_setor: 2 }
   });
   assert.equal(repetido.status, 400);
   assert.equal((await t.sql(`SELECT COUNT(*) AS n FROM colaborador WHERE nome = 'Outra Pessoa'`))[0].n, 0);
@@ -168,7 +168,7 @@ test('conta criada junto com um colaborador novo, numa única operação', async
 test('homônimo: a API mostra os cadastros existentes e só cria outro com confirmação', async () => {
   const admin = await t.entrarAdmin();
   const dados = {
-    nome: 'Tiago Fernandes', email: 'tiago.f2@pristino.org.br', login: 'tiago.f2',
+    nome: 'Tiago Fernandes', email: 'tiago.f2@institutopristino.org.br', login: 'tiago.f2',
     id_perfil: await perfilId('Operador'), colaborador_novo: { id_setor: 4 }
   };
   const r = await admin.post('/usuarios', dados);
@@ -190,7 +190,7 @@ test('solicitação de acesso guarda setor e cargo; o colaborador só nasce na a
   await t.setorInativo();
   assert.ok(!(await publico.get('/auth/setores')).corpo.some((s) => s.nome === 'Educação Ambiental'));
 
-  const base = { nome: 'Otávio Reis', email: 'otavio.reis@pristino.org.br', login: 'otavio.reis', senha: 'Otavio2026', confirmacao: 'Otavio2026' };
+  const base = { nome: 'Otávio Reis', email: 'otavio.reis@institutopristino.org.br', login: 'otavio.reis', senha: 'Otavio2026', confirmacao: 'Otavio2026' };
   const semSetor = await publico.post('/auth/cadastro', base);
   assert.equal(semSetor.status, 400);
   assert.ok(semSetor.corpo.erros.id_setor);
@@ -221,7 +221,7 @@ test('solicitação de acesso guarda setor e cargo; o colaborador só nasce na a
   assert.ok(doSetor.includes('otavio.reis'));
   assert.ok(!doSetor.includes('carlos.alves'));
   const doNugeo = (await admin.get('/usuarios?id_setor=1')).corpo.map((c) => c.login);
-  assert.ok(doNugeo.includes('carlos.alves') && doNugeo.includes('operador') && doNugeo.includes('gustavo.sales'));
+  assert.ok(doNugeo.includes('carlos.alves') && doNugeo.includes('operator') && doNugeo.includes('gustavo.sales'));
   // sem setor ativo, a aprovação é recusada
   const [{ id_usuario: idFernanda }] = await t.sql(`SELECT id_usuario FROM usuario WHERE login = 'fernanda.vieira'`);
   const semSetorAtivo = await admin.post(`/usuarios/${idFernanda}/aprovacao`, {
@@ -238,7 +238,7 @@ test('aprovação reaproveita colaborador existente e recusa duplicar por e-mail
   const duplicar = await admin.post(`/usuarios/${id}/aprovacao`, { id_perfil: await perfilId('Operador'), colaborador_novo: { id_setor: 1 } });
   assert.equal(duplicar.status, 400);
   assert.match(duplicar.corpo.erros.id_colaborador, /selecione-o/);
-  const [{ id_colaborador: idColab }] = await t.sql(`SELECT id_colaborador FROM colaborador WHERE email = 'luciana.prado@pristino.org.br'`);
+  const [{ id_colaborador: idColab }] = await t.sql(`SELECT id_colaborador FROM colaborador WHERE email = 'luciana.prado@institutopristino.org.br'`);
   const ok = await admin.post(`/usuarios/${id}/aprovacao`, { id_perfil: await perfilId('Operador'), id_colaborador: idColab });
   assert.equal(ok.status, 200);
   assert.equal(ok.corpo.id_colaborador, idColab);

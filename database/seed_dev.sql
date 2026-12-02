@@ -24,24 +24,24 @@ INSERT INTO setor (nome) VALUES
   ('ADMINISTRATIVO');
 
 INSERT INTO colaborador (nome, cargo, email) VALUES
-  ('Ana Paula Ribeiro',   'Gestora',              'ana.ribeiro@pristino.org.br'),
-  ('Marina Castro Lima',  'Gestora',              'marina.lima@pristino.org.br'),
-  ('Carlos Eduardo Alves','Analista de TI',       'carlos.alves@pristino.org.br'),
-  ('Juliana Moreira',     'Bióloga',              'juliana.moreira@pristino.org.br'),
-  ('Rafael Souza Pinto',  'Técnico de campo',     'rafael.pinto@pristino.org.br'),
-  ('Beatriz Nogueira',    'Analista de projetos', 'beatriz.nogueira@pristino.org.br'),
-  ('Tiago Fernandes',     'Designer',             'tiago.fernandes@pristino.org.br'),
-  ('Luciana Prado',       'Assistente',           'luciana.prado@pristino.org.br');
+  ('Ana Paula Ribeiro',   'Gestora',              'ana.ribeiro@institutopristino.org.br'),
+  ('Marina Castro Lima',  'Gestora',              'marina.lima@institutopristino.org.br'),
+  ('Carlos Eduardo Alves','Analista de TI',       'carlos.alves@institutopristino.org.br'),
+  ('Juliana Moreira',     'Bióloga',              'juliana.moreira@institutopristino.org.br'),
+  ('Rafael Souza Pinto',  'Técnico de campo',     'rafael.pinto@institutopristino.org.br'),
+  ('Beatriz Nogueira',    'Analista de projetos', 'beatriz.nogueira@institutopristino.org.br'),
+  ('Tiago Fernandes',     'Designer',             'tiago.fernandes@institutopristino.org.br'),
+  ('Luciana Prado',       'Assistente',           'luciana.prado@institutopristino.org.br');
 
 -- Colaborador desligado, com a data efetiva do desligamento (RN07, RN37)
 INSERT INTO colaborador (nome, cargo, email, ativo, data_desligamento) VALUES
-  ('Rafael Antunes', 'Técnico de campo', 'rafael.antunes@pristino.org.br', FALSE, '2026-09-30');
+  ('Rafael Antunes', 'Técnico de campo', 'rafael.antunes@institutopristino.org.br', FALSE, '2026-09-30');
 
 -- Equipe do NUGEO. Pedro Henrique Matos é o colaborador da conta de
--- exemplo "operador" (perfil Operador, criada pelo setup-db.js).
+-- exemplo "operator" (perfil Operador, criada pelo setup-db.js).
 INSERT INTO colaborador (nome, cargo, email) VALUES
-  ('Pedro Henrique Matos', 'Analista de geoprocessamento', 'pedro.matos@pristino.org.br'),
-  ('Camila Duarte Rocha',  'Geógrafa',                     'camila.rocha@pristino.org.br');
+  ('Pedro Henrique Matos', 'Analista de geoprocessamento', 'pedro.matos@institutopristino.org.br'),
+  ('Camila Duarte Rocha',  'Geógrafa',                     'camila.rocha@institutopristino.org.br');
 
 -- Setores de cada colaborador. Em mais de um setor: Marina (CAOMA e
 -- ADMINISTRATIVO), Carlos (NUGEO e ADMINISTRATIVO), Juliana (Onça e CAOMA)

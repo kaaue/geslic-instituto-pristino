@@ -1,6 +1,6 @@
 // Minha conta e preferências de notificação (Protótipo 4; RF_B8 e RF_B9).
 // Dados da conta e troca de senha num único bloco: o e-mail é do domínio
-// @pristino.org.br, a nova senha mostra os critérios e a confirmação diz se
+// @institutopristino.org.br (digita-se só o nome), a nova senha mostra os critérios e a confirmação diz se
 // as senhas coincidem. Não há "último acesso" (RN41). À direita, as
 // preferências por tipo de aviso. Com senha provisória, esta é a única tela
 // liberada, e só a troca de senha fica disponível.
@@ -9,15 +9,16 @@ import { useState } from 'react';
 import useAuth from '../../hooks/useAuth';
 import Campo from '../../components/common/Campo.jsx';
 import CampoSenha from '../../components/common/CampoSenha.jsx';
+import EntradaEmailInstitucional from '../../components/common/EntradaEmailInstitucional.jsx';
 import Mensagem from '../../components/common/Mensagem.jsx';
 import useMensagem from '../../hooks/useMensagem';
 import PreferenciasNotificacao from './PreferenciasNotificacao.jsx';
 import { atualizarMinhaConta, alterarMinhaSenha } from '../../services/contaService';
 import { mensagemDeErro } from '../../services/api';
 import { errosDeSenha } from '../../utils/senha';
+import { DOMINIO_INSTITUCIONAL } from '../../utils/mascaras';
 
 const SENHA_VAZIA = { senha_atual: '', senha: '', confirmacao: '' };
-const DOMINIO = '@pristino.org.br';
 
 export default function MinhaContaPage() {
   const { usuario, atualizarUsuario, trocaSenhaObrigatoria } = useAuth();
@@ -33,8 +34,8 @@ export default function MinhaContaPage() {
   async function salvar(evento) {
     evento.preventDefault();
     const novos = {};
-    if (!trocaSenhaObrigatoria && dados.email && !dados.email.trim().toLowerCase().endsWith(DOMINIO)) {
-      novos.email = `Use o e-mail institucional (${DOMINIO}).`;
+    if (!trocaSenhaObrigatoria && !dados.email) {
+      novos.email = `Informe o seu e-mail institucional (nome${DOMINIO_INSTITUCIONAL}).`;
     }
     if (trocandoSenha || trocaSenhaObrigatoria) {
       Object.assign(novos, errosDeSenha(senha.senha, senha.confirmacao));
@@ -91,9 +92,9 @@ export default function MinhaContaPage() {
                   <input type="text" value={dados.nome} onChange={(e) => setDados({ ...dados, nome: e.target.value })}
                     className={erros.nome ? 'com-erro' : ''} />
                 </Campo>
-                <Campo rotulo="E-mail institucional" erro={erros.email} dica={`Obrigatório o domínio ${DOMINIO}. Usado para recuperar a senha.`}>
-                  <input type="email" value={dados.email} onChange={(e) => setDados({ ...dados, email: e.target.value })}
-                    className={erros.email ? 'com-erro' : ''} />
+                <Campo rotulo="E-mail institucional" erro={erros.email} dica="Digite só o nome; o domínio é fixo. Usado para recuperar a senha.">
+                  <EntradaEmailInstitucional valor={dados.email} aoMudar={(email) => setDados({ ...dados, email })}
+                    comErro={Boolean(erros.email)} />
                 </Campo>
               </>
             )}

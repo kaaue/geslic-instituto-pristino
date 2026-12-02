@@ -22,7 +22,9 @@ import BotaoSolicitarAjuste from '../../components/solicitacoes/BotaoSolicitarAj
 import FaixaCorrecao from '../../components/solicitacoes/FaixaCorrecao.jsx';
 import servico from '../../services/bemSeguravelService';
 import { listarSetores } from '../../services/setorService';
-import { dataDaApi, mascaraMoeda, moedaParaNumero, numeroParaMoeda, mascaraPlaca } from '../../utils/mascaras';
+import {
+  dataDaApi, mascaraMoeda, moedaParaNumero, numeroParaMoeda, mascaraPlaca, mascaraAnoModelo, mascaraArea
+} from '../../utils/mascaras';
 
 const FILTROS = { busca: '', categoria: '', situacao: '' };
 const CATEGORIAS = { veiculo: 'Veículo', drone: 'Drone', imovel: 'Imóvel', equipamento: 'Equipamento', outro: 'Outro' };
@@ -68,7 +70,7 @@ function FormularioBem({ registro, setores, controle, aoSalvar, ehOperador }) {
     renavam: registro?.renavam || '',
     ano_modelo: registro?.ano_modelo || '',
     matricula: registro?.matricula || '',
-    area_construida_m2: registro?.area_construida_m2 ? String(registro.area_construida_m2).replace('.', ',') : '',
+    area_construida_m2: registro?.area_construida_m2 ? mascaraArea(String(registro.area_construida_m2).replace('.', ',')) : '',
     patrimonio: registro?.patrimonio || '',
     valor: numeroParaMoeda(registro?.valor),
     id_setor: registro?.id_setor ? String(registro.id_setor) : ''
@@ -126,7 +128,7 @@ function FormularioBem({ registro, setores, controle, aoSalvar, ehOperador }) {
             <input type="text" inputMode="numeric" value={form.renavam} maxLength={11} onChange={mudar('renavam', (v) => v.replace(/\D/g, ''))} className={comErro('renavam')} />
           </Campo>
           <Campo rotulo="Ano/modelo (opcional)" erro={erros.ano_modelo}>
-            <input type="text" value={form.ano_modelo} placeholder="2024/2025" maxLength={9} onChange={mudar('ano_modelo')} className={comErro('ano_modelo')} />
+            <input type="text" inputMode="numeric" value={form.ano_modelo} placeholder="2024/2025" onChange={mudar('ano_modelo', mascaraAnoModelo)} className={comErro('ano_modelo')} />
           </Campo>
         </div>
       )}
@@ -140,7 +142,7 @@ function FormularioBem({ registro, setores, controle, aoSalvar, ehOperador }) {
               <input type="text" value={form.matricula} maxLength={60} onChange={mudar('matricula')} className={comErro('matricula')} />
             </Campo>
             <Campo rotulo="Área construída em m² (opcional)" erro={erros.area_construida_m2}>
-              <input type="text" inputMode="decimal" value={form.area_construida_m2} onChange={mudar('area_construida_m2')} className={comErro('area_construida_m2')} />
+              <input type="text" inputMode="decimal" placeholder="0,00" value={form.area_construida_m2} onChange={mudar('area_construida_m2', mascaraArea)} className={comErro('area_construida_m2')} />
             </Campo>
           </div>
         </>

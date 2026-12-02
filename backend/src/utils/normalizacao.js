@@ -68,6 +68,24 @@ function lerId(valor) {
 
 const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Correio eletrônico institucional (RN41): nome@institutopristino.org.br.
+// Vale para as contas de acesso e para os colaboradores; os fornecedores
+// usam o e-mail da própria empresa. O nome antes do @ aceita letras
+// minúsculas, números, ponto, hífen e sublinhado, como a máscara da tela.
+const DOMINIO_INSTITUCIONAL = '@institutopristino.org.br';
+const FORMATO_NOME_EMAIL = /^[a-z0-9][a-z0-9._-]*$/;
+
+// Mensagem de erro do e-mail institucional (já em minúsculas), ou null se estiver certo
+function problemaNoEmailInstitucional(email) {
+  if (email.length > 120 || !FORMATO_EMAIL.test(email)) return 'Informe um e-mail válido.';
+  const nome = email.slice(0, -DOMINIO_INSTITUCIONAL.length);
+  if (!email.endsWith(DOMINIO_INSTITUCIONAL) || !FORMATO_NOME_EMAIL.test(nome)) {
+    return `Use o e-mail institucional: nome${DOMINIO_INSTITUCIONAL}.`;
+  }
+  return null;
+}
+
 module.exports = {
-  normalizarTexto, textoOuNulo, dataValida, hoje, lerDataEfetiva, lerMotivo, textoLimitado, lerId, FORMATO_EMAIL
+  normalizarTexto, textoOuNulo, dataValida, hoje, lerDataEfetiva, lerMotivo, textoLimitado, lerId, FORMATO_EMAIL,
+  DOMINIO_INSTITUCIONAL, problemaNoEmailInstitucional
 };
