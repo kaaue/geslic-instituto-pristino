@@ -19,6 +19,8 @@ import { useState } from 'react';
 import SeletorSetores from '../../components/common/SeletorSetores.jsx';
 import Campo from '../../components/common/Campo.jsx';
 import { BuscaColaborador } from '../../components/common/SeletorColaboradores.jsx';
+import EntradaEmailInstitucional from '../../components/common/EntradaEmailInstitucional.jsx';
+import { DOMINIO_INSTITUCIONAL, mascaraLogin } from '../../utils/mascaras';
 
 const TITULOS = {
   gerenciar: 'Gerenciar usuário',
@@ -299,17 +301,19 @@ export default function PainelConta({
 
         {(tipo === 'nova' || tipo === 'editar') && (
           <>
-            <Campo rotulo="Nome" erro={erros.nome}>
-              <input type="text" value={form.nome} onChange={mudar('nome')} className={erros.nome ? 'com-erro' : ''} />
-            </Campo>
             <div className="dupla">
-              <Campo rotulo="Login" erro={erros.login}>
-                <input type="text" value={form.login} onChange={mudar('login')} className={erros.login ? 'com-erro' : ''} />
+              <Campo rotulo="Nome" erro={erros.nome}>
+                <input type="text" value={form.nome} onChange={mudar('nome')} className={erros.nome ? 'com-erro' : ''} />
               </Campo>
-              <Campo rotulo="E-mail" erro={erros.email}>
-                <input type="email" value={form.email} onChange={mudar('email')} className={erros.email ? 'com-erro' : ''} />
+              <Campo rotulo="Login" erro={erros.login}>
+                <input type="text" value={form.login} onChange={(e) => setForm({ ...form, login: mascaraLogin(e.target.value) })}
+                  className={erros.login ? 'com-erro' : ''} />
               </Campo>
             </div>
+            <Campo rotulo="E-mail institucional" erro={erros.email} dica="Digite só o nome; o domínio é fixo.">
+              <EntradaEmailInstitucional valor={form.email} aoMudar={(email) => setForm({ ...form, email })}
+                comErro={Boolean(erros.email)} />
+            </Campo>
             {tipo === 'nova' && campoPerfil}
             {tipo === 'nova' ? blocoColaborador : campoColaboradorEdicao}
             {tipo === 'nova' && concedeAdmin && campoMotivo}
@@ -329,7 +333,7 @@ export default function PainelConta({
               <dt>E-mail</dt>
               <dd>
                 {conta.email}{' '}
-                {conta.email.endsWith('@pristino.org.br')
+                {conta.email.endsWith(DOMINIO_INSTITUCIONAL)
                   ? <span className="pilula pilula-prazo">domínio válido</span>
                   : <span className="pilula">fora do domínio</span>}
               </dd>

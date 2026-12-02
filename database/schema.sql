@@ -474,7 +474,7 @@ CREATE TABLE perfil_permissao (
 -- troca_senha_obrigatoria: a conta entrou com senha provisória e precisa
 -- trocá-la antes de usar o sistema. id_aprovador e aprovada_em registram
 -- quem aprovou a solicitação pública de acesso. O e-mail é do domínio
--- @pristino.org.br (RN41, conferido pela aplicação). Não há registro de
+-- @institutopristino.org.br (RN41, conferido pela aplicação). Não há registro de
 -- último acesso: o sistema guarda só os dados técnicos da sessão (RN41).
 CREATE TABLE usuario (
   id_usuario              INT AUTO_INCREMENT PRIMARY KEY,

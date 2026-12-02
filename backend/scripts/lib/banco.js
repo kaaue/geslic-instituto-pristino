@@ -173,14 +173,14 @@ async function existeAdministradorAtivo(conexao) {
 // Usuários de teste, só com dados de exemplo. Cada um ligado a um
 // colaborador da carga de exemplo, para mostrar os dois perfis (RN21).
 const USUARIOS_TESTE = [
-  { login: 'ana.ribeiro', perfil: 'Administrador', email: 'ana.ribeiro@pristino.org.br' },
-  { login: 'carlos.alves', perfil: 'Operador', email: 'carlos.alves@pristino.org.br' }
+  { login: 'ana.ribeiro', perfil: 'Administrador', email: 'ana.ribeiro@institutopristino.org.br' },
+  { login: 'carlos.alves', perfil: 'Operador', email: 'carlos.alves@institutopristino.org.br' }
 ];
 
 // Conta de exemplo do perfil Operador, no padrão da conta admin: login fixo
-// e a senha de OPERADOR_SENHA (geslic123 em desenvolvimento), ligada ao
-// colaborador Pedro Henrique Matos (NUGEO e Onça).
-const CONTA_OPERADOR = { login: 'operador', perfil: 'Operador', email: 'pedro.matos@pristino.org.br' };
+// "operator" e a senha de OPERADOR_SENHA (geslic123 em desenvolvimento),
+// ligada ao colaborador Pedro Henrique Matos (NUGEO e Onça).
+const CONTA_OPERADOR = { login: 'operator', perfil: 'Operador', email: 'pedro.matos@institutopristino.org.br' };
 
 async function criarContaDeColaborador(conexao, usuario, senha) {
   const [[colaborador]] = await conexao.query(
@@ -195,7 +195,7 @@ async function criarUsuariosTeste(conexao) {
   console.log(`  usuários de teste criados: ${USUARIOS_TESTE.map((u) => `${u.login} (${u.perfil})`).join(', ')}`);
   console.log('  senha dos usuários de teste: a de SENHA_USUARIOS_TESTE no .env (padrão no .env.example)');
   await criarContaDeColaborador(conexao, CONTA_OPERADOR, contas.operadorSenha);
-  console.log('  usuário "operador" criado (Operador, senha de OPERADOR_SENHA; padrão geslic123)');
+  console.log('  usuário "operator" criado (Operador, senha de OPERADOR_SENHA; padrão geslic123)');
   await criarExemplosDoPainel(conexao);
 }
 
@@ -214,19 +214,19 @@ const AJUSTES = [
   { de: 'carlos.alves', dias: 9, entidade: 'colaborador', id: 6, rotulo: 'Beatriz Nogueira · CAOMA',
     descricao: 'O cargo está desatualizado: desde setembro ela é coordenadora de projetos.',
     concluida: { por: 'ana.ribeiro', dias: 8, observacao: 'Cargo corrigido conforme a solicitação.' } },
-  { de: 'operador', dias: 6, entidade: 'setor', id: 1, rotulo: 'NUGEO',
+  { de: 'operator', dias: 6, entidade: 'setor', id: 1, rotulo: 'NUGEO',
     descricao: 'A coordenação do NUGEO passou para Camila Duarte Rocha.',
     concluida: { por: 'ana.ribeiro', dias: 5, observacao: 'Coordenadora atualizada.' } },
   { de: 'carlos.alves', dias: 4, entidade: 'fornecedor', id: 2, rotulo: 'Imagem',
     descricao: 'Incluir o e-mail de vendas da Imagem: vendas@imagem.example.',
     concluida: { por: 'admin', dias: 3, observacao: 'E-mail incluído.' } },
-  { de: 'operador', dias: 2, entidade: 'projeto', id: 6, rotulo: '1301 · Monitoramento do Rio Paraná',
+  { de: 'operator', dias: 2, entidade: 'projeto', id: 6, rotulo: '1301 · Monitoramento do Rio Paraná',
     descricao: 'Incluir Camila Duarte Rocha entre os participantes: ela passou a apoiar as análises de campo.' },
-  { de: 'operador', dias: 1, entidade: 'colaborador', id: 5, rotulo: 'Rafael Souza Pinto · Onça',
+  { de: 'operator', dias: 1, entidade: 'colaborador', id: 5, rotulo: 'Rafael Souza Pinto · Onça',
     descricao: 'Rafael também atua no CAOMA desde outubro: incluir o setor no cadastro.' },
   { de: 'carlos.alves', dias: 1, entidade: 'software', id: 2, rotulo: 'ArcGIS Desktop 10.8',
     descricao: 'A versão instalada nas estações do NUGEO agora é a 10.8.2.' },
-  { de: 'operador', horas: 5, entidade: 'bem', id: 16, rotulo: 'Veículo · Toyota Hilux · QAB-1D23',
+  { de: 'operator', horas: 5, entidade: 'bem', id: 16, rotulo: 'Veículo · Toyota Hilux · QAB-1D23',
     descricao: 'O ano/modelo correto é 2024/2025, conforme o documento do veículo.' },
   { de: 'carlos.alves', horas: 2, entidade: 'equipamento', id: 7, rotulo: 'IP0107 · Notebook Positivo Motion',
     descricao: 'O notebook passou para o setor CAOMA; o responsável agora é Beatriz Nogueira.' }
@@ -248,7 +248,7 @@ async function criarExemplosDoPainel(conexao) {
        SELECT pf.id_perfil, ?, ?, ?, ?, 'pendente', NOW(), DATE_SUB(NOW(), INTERVAL ? HOUR), s.id_setor, ?
          FROM perfil pf JOIN setor s ON s.nome = ?
         WHERE pf.nome = 'Operador'`,
-      [p.nome, p.login, `${p.login}@pristino.org.br`, hash, p.horas, p.cargo, p.setor]);
+      [p.nome, p.login, `${p.login}@institutopristino.org.br`, hash, p.horas, p.cargo, p.setor]);
   }
 
   for (const a of AJUSTES) {

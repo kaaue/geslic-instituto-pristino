@@ -103,6 +103,57 @@ export function mascaraPlaca(valor) {
   return limpo.length > 3 ? `${limpo.slice(0, 3)}-${limpo.slice(3)}` : limpo;
 }
 
+// Ano/modelo do veículo: 0000 ou 0000/0000. Digitar 20242025 mostra 2024/2025.
+export function mascaraAnoModelo(valor) {
+  const d = String(valor ?? '').replace(/\D/g, '').slice(0, 8);
+  return d.length > 4 ? `${d.slice(0, 4)}/${d.slice(4)}` : d;
+}
+
+// Área em m², no padrão brasileiro: o ponto de milhar entra sozinho e a
+// vírgula separa até duas casas decimais (como a API lê). Digitar 12345,5
+// mostra 12.345,5.
+export function mascaraArea(valor) {
+  const texto = String(valor ?? '').replace(/[^0-9,]/g, '');
+  const [inteiro, ...resto] = texto.split(',');
+  const digitos = inteiro.replace(/^0+(?=\d)/, '').slice(0, 8);
+  const comMilhar = digitos.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  if (resto.length === 0) return comMilhar;
+  return `${comMilhar || '0'},${resto.join('').slice(0, 2)}`;
+}
+
+// ---------------------------------------------------------------
+// Contas de acesso e colaboradores
+// ---------------------------------------------------------------
+
+// Login: letras minúsculas sem acento, números, ponto, hífen e sublinhado,
+// até 40 caracteres (as mesmas regras da API). Digitar "João.Silva" mostra
+// "joao.silva".
+export function mascaraLogin(valor) {
+  return String(valor ?? '')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, '')
+    .slice(0, 40);
+}
+
+// E-mail institucional: nome@institutopristino.org.br. A pessoa digita só o
+// nome; o domínio é fixo. Quem cola o endereço inteiro fica só com o nome.
+export const DOMINIO_INSTITUCIONAL = '@institutopristino.org.br';
+
+export function mascaraNomeEmail(valor) {
+  return String(valor ?? '')
+    .split('@')[0]
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, '')
+    .slice(0, 120 - DOMINIO_INSTITUCIONAL.length);
+}
+
+// Nome antes do @ de um e-mail guardado (vazio se não houver e-mail)
+export function nomeDoEmail(email) {
+  return String(email ?? '').split('@')[0];
+}
+
 // Converte o número vindo da API para o texto da máscara
 export function numeroParaMoeda(numero) {
   if (numero === null || numero === undefined || numero === '') return '';

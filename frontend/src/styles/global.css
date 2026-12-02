@@ -423,6 +423,28 @@ select:disabled, input[readonly] { background: var(--superficie-suave); color: v
 small.erro { color: var(--perigo); font-size: 12px; }
 small.dica { color: var(--texto-suave); font-size: 12px; }
 
+/* E-mail institucional: a pessoa digita só o nome; o domínio fica fixo à
+   direita, colado na entrada (EntradaEmailInstitucional.jsx) */
+.campo > span.entrada-sufixo { font-size: inherit; font-weight: 400; color: inherit; }
+.entrada-sufixo { display: flex; align-items: stretch; min-width: 0; border-radius: var(--raio-pequeno); }
+.entrada-sufixo input { flex: 1 1 auto; min-width: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.entrada-sufixo .sufixo {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid var(--borda-forte);
+  border-left: 0;
+  border-radius: 0 var(--raio-pequeno) var(--raio-pequeno) 0;
+  background: var(--superficie-suave);
+  color: var(--texto-suave);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.entrada-sufixo:focus-within { box-shadow: 0 0 0 3px var(--destaque-claro); }
+.entrada-sufixo input:focus { box-shadow: none; }
+.entrada-sufixo:focus-within .sufixo { border-color: var(--destaque); }
+.entrada-sufixo.com-erro .sufixo { border-color: var(--perigo); }
+
 .dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .dupla .campo { min-width: 0; }
 .dupla-codigo { grid-template-columns: 120px 1fr; }
@@ -919,6 +941,9 @@ small.dica { color: var(--texto-suave); font-size: 12px; }
   background: var(--gelo-campo);
   border-color: var(--gelo-borda-campo);
 }
+.cartao-autenticacao .campo > span.entrada-sufixo { font-weight: 400; color: inherit; }
+.cartao-autenticacao .entrada-sufixo .sufixo { background: var(--gelo); }
+.cartao-autenticacao .entrada-sufixo:not(.com-erro):not(:focus-within) .sufixo { border-color: var(--gelo-borda-campo); }
 .cartao-autenticacao a { color: var(--marca-azul); }
 
 .formulario-autenticacao { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }

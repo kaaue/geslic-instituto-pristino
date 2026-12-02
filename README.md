@@ -159,8 +159,8 @@ npm run db:reset            # APAGA o banco e recria tudo (aceita -- --exemplos)
 | `seed.sql` | perfis Administrador e Operador, catálogo de permissões com a matriz fixa por perfil (RN21, RN41) e os tipos de aviso (RN24) |
 | usuário `admin` | Administrador, com a senha de `ADMIN_SENHA` (`geslic123` em desenvolvimento). Com `ADMIN_SENHA` vazia, recebe senha provisória, mostrada uma vez, com troca obrigatória no primeiro acesso |
 | `seed_dev.sql` | só com exemplos: 4 setores (NUGEO, Onça, CAOMA e ADMINISTRATIVO) com coordenadores, 11 colaboradores (1 desligado; Marina, Carlos, Juliana e Pedro em dois setores), 15 equipamentos, 7 projetos (4 com setor responsável), 3 licenças alocadas, 4 fornecedores e seguradoras, 5 softwares, 4 bens seguráveis, 5 tipos de seguro com coberturas e 2 apólices de exemplo (o drone DJI Mavic 3 é coberto pelas duas, RN40) |
-| conta `operador` | só com exemplos: perfil Operador, senha de `OPERADOR_SENHA` (**`operador` / `geslic123`** em desenvolvimento), ligada ao colaborador Pedro Henrique Matos (NUGEO e Onça) |
-| usuários de teste | só com exemplos: `ana.ribeiro` (Administrador) e `carlos.alves` (Operador), senha `SENHA_USUARIOS_TESTE` (padrão `Geslic2026`); também três solicitações de acesso pendentes (`luciana.prado`, `fernanda.vieira` e `gustavo.sales`, cada uma com setor e cargo) e oito solicitações de ajuste dos dois Operadores (`carlos.alves` e `operador`) em cadastros variados — colaborador, setor, fornecedor, projeto, software, bem e equipamento —, cinco pendentes e três concluídas |
+| conta `operator` | só com exemplos: perfil Operador, senha de `OPERADOR_SENHA` (**`operator` / `geslic123`** em desenvolvimento), ligada ao colaborador Pedro Henrique Matos (NUGEO e Onça) |
+| usuários de teste | só com exemplos: `ana.ribeiro` (Administrador) e `carlos.alves` (Operador), senha `SENHA_USUARIOS_TESTE` (padrão `Geslic2026`); também três solicitações de acesso pendentes (`luciana.prado`, `fernanda.vieira` e `gustavo.sales`, cada uma com setor e cargo) e oito solicitações de ajuste dos dois Operadores (`carlos.alves` e `operator`) em cadastros variados — colaborador, setor, fornecedor, projeto, software, bem e equipamento —, cinco pendentes e três concluídas |
 
 O modelo de dados, as decisões de modelagem, as migrações e o procedimento
 de cópia de segurança estão em [`database/README.md`](database/README.md).
@@ -184,6 +184,7 @@ Rodar de novo não faz nada.
 | `002_gatilhos_restauraveis.sql` | recria os gatilhos do histórico (RN22) com `BEGIN ... END`. Os antigos gravavam um `;` dentro do corpo, e o arquivo do `mysqldump` não podia ser restaurado |
 | `003_funcoes_basicas.sql` | funções básicas da ERS 2.6: coordenador e data efetiva no setor (o antigo texto "responsável" vira o coordenador quando o nome confere com um colaborador ativo); campos por categoria e data efetiva no bem (equipamentos já inativados recebem a data do evento do histórico, quando existe); observações no software; sem "último acesso" e com quem aprovou a conta; matriz de permissões fixa e refeita por perfil; preferências por tipo e prazo (as antecedências antigas viram prazos); solicitações de ajuste com presença |
 | `006_colaborador_varios_setores.sql` | o colaborador pode estar em mais de um setor: cria `colaborador_setor` (N:N), copia para ela o setor de cada colaborador e só então retira `colaborador.id_setor`. Nenhum vínculo se perde |
+| `007_email_institutopristino.sql` | e-mail institucional passa a ser `nome@institutopristino.org.br`: os e-mails `@pristino.org.br` já gravados de contas e colaboradores mudam só no domínio; a conta de exemplo `operador` passa a se chamar `operator`. Só dados; nada é apagado |
 
 Para mudar o banco daqui em diante: crie `database/migrations/NNN_descricao.sql`
 e aplique a mesma mudança no `schema.sql`, para instalações novas.
@@ -192,7 +193,7 @@ e aplique a mesma mudança no `schema.sql`, para instalações novas.
 
 Em desenvolvimento, a equipe usa a senha fixa **`admin` / `geslic123`**,
 definida em `ADMIN_SENHA` no `backend/.env`. Com os dados de exemplo
-(`npm run db:reset -- --exemplos`), há também a conta **`operador` /
+(`npm run db:reset -- --exemplos`), há também a conta **`operator` /
 `geslic123`** (perfil Operador, senha em `OPERADOR_SENHA`), ligada ao
 colaborador Pedro Henrique Matos, para testar as telas do Operador. Para aplicar essa senha a uma conta
 `admin` que já existe (ou recuperar o acesso quando ninguém consegue entrar
@@ -252,7 +253,7 @@ desativada, aprovação, tentativa de autoconcessão de privilégio, 401 e 403,
 Operador alterando ou excluindo cadastros, Operador no histórico e nas contas,
 token de recuperação expirado e reutilizado, invalidação de sessões, último
 Administrador, matriz fixa e não editável, transferência de privilégios,
-e-mail @pristino.org.br, limites de tentativas, imutabilidade do histórico, os
+e-mail @institutopristino.org.br, limites de tentativas, imutabilidade do histórico, os
 fluxos de equipamentos e projetos e as funções básicas: CNPJ único, nome e
 versão de software, homônimos e e-mail único, desligamento com data efetiva
 (RN07, RN37), coordenador ativo, campos por categoria do bem, bem com duas
@@ -327,7 +328,8 @@ recuperação por endereço e 3 por e-mail. Acima disso, 429.
 ## Contas de acesso (RF_B8)
 
 - **Solicitar acesso** (tela pública): nome, e-mail institucional
-  (`@pristino.org.br`, RN41), login, senha e confirmação, validados na
+  (`nome@institutopristino.org.br`, RN41: a pessoa digita só o nome e o
+  domínio fica fixo; vale também para o e-mail do colaborador), login, senha e confirmação, validados na
   interface e na API. A conta nasce **pendente**, como Operador e sem
   colaborador, e não entra até a aprovação. O que o cliente enviar sobre
   perfil, situação ou colaborador é ignorado. A solicitação aparece no painel

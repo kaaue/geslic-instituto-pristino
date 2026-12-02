@@ -29,7 +29,7 @@ test('login válido abre sessão em cookie HttpOnly e devolve perfil e permissõ
 });
 
 test('login aceita o e-mail no lugar do login', async () => {
-  const r = await t.cliente().post('/auth/login', { login: 'carlos.alves@pristino.org.br', senha: t.SENHAS.teste });
+  const r = await t.cliente().post('/auth/login', { login: 'carlos.alves@institutopristino.org.br', senha: t.SENHAS.teste });
   assert.equal(r.status, 200);
 });
 
@@ -93,7 +93,7 @@ test('sessão além da validade máxima expira', async () => {
 
 test('conta pendente não entra (403) e só descobre isso quem acerta a senha', async () => {
   await t.cliente().post('/auth/cadastro', { id_setor: 1,
-    nome: 'Pessoa Pendente', email: 'pendente@pristino.org.br', login: 'pessoa.pendente',
+    nome: 'Pessoa Pendente', email: 'pendente@institutopristino.org.br', login: 'pessoa.pendente',
     senha: 'Pendente2026', confirmacao: 'Pendente2026'
   });
   const certa = await t.cliente().post('/auth/login', { login: 'pessoa.pendente', senha: 'Pendente2026' });

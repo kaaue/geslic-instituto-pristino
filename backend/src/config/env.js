@@ -56,7 +56,7 @@ module.exports = {
   // (a recuperação por e-mail fica indisponível até configurar o SMTP).
   email: {
     modo: process.env.EMAIL_MODO || (producao ? '' : 'console'),
-    remetente: process.env.EMAIL_REMETENTE || 'GESLIC <nao-responda@pristino.org.br>',
+    remetente: process.env.EMAIL_REMETENTE || 'GESLIC <nao-responda@institutopristino.org.br>',
     smtp: {
       host: process.env.SMTP_HOST || '',
       port: Number(process.env.SMTP_PORTA) || 587,
@@ -73,9 +73,9 @@ module.exports = {
   contas: {
     // sem ADMIN_SENHA, o script gera uma senha provisória e a mostra uma vez
     adminSenha: process.env.ADMIN_SENHA || null,
-    adminEmail: process.env.ADMIN_EMAIL || 'admin@pristino.org.br',
+    adminEmail: process.env.ADMIN_EMAIL || 'admin@institutopristino.org.br',
     senhaUsuariosTeste: process.env.SENHA_USUARIOS_TESTE || 'Geslic2026',
-    // conta de exemplo "operador" (só com --exemplos), no padrão da conta admin
+    // conta de exemplo "operator" (só com --exemplos), no padrão da conta admin
     operadorSenha: process.env.OPERADOR_SENHA || 'geslic123'
   }
 };

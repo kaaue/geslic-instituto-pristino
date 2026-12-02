@@ -3,15 +3,15 @@
 // Formato igual às demais validações: devolvem { dados, erros }, com erros no
 // formato campo -> mensagem. As mesmas regras estão na interface.
 
-const { normalizarTexto, textoOuNulo, dataValida, hoje } = require('../utils/normalizacao');
+const {
+  normalizarTexto, textoOuNulo, dataValida, hoje, DOMINIO_INSTITUCIONAL, problemaNoEmailInstitucional
+} = require('../utils/normalizacao');
 const { problemaNaSenha } = require('../utils/senha');
 const { lerSetores } = require('./colaboradorSetor');
 
 // Login: minúsculas, números, ponto, hífen e sublinhado; começa com letra ou número
 const FORMATO_LOGIN = /^[a-z0-9][a-z0-9._-]{2,39}$/;
-const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-// As contas usam o correio eletrônico institucional (RN41, CA23)
-const DOMINIO_INSTITUCIONAL = '@pristino.org.br';
+// As contas usam o correio eletrônico institucional, nome@institutopristino.org.br (RN41, CA23)
 
 const normalizarLogin = (valor) => String(valor ?? '').trim().toLowerCase();
 const normalizarEmail = (valor) => String(valor ?? '').trim().toLowerCase();
@@ -27,8 +27,10 @@ function validarIdentificacao(corpo, erros) {
   else if (nome.length > 120) erros.nome = 'O nome deve ter no máximo 120 caracteres.';
 
   if (!email) erros.email = 'O e-mail é obrigatório.';
-  else if (email.length > 120 || !FORMATO_EMAIL.test(email)) erros.email = 'Informe um e-mail válido.';
-  else if (!email.endsWith(DOMINIO_INSTITUCIONAL)) erros.email = `Use o e-mail institucional (${DOMINIO_INSTITUCIONAL}).`;
+  else {
+    const problema = problemaNoEmailInstitucional(email);
+    if (problema) erros.email = problema;
+  }
 
   if (!login) erros.login = 'O login é obrigatório.';
   else if (!FORMATO_LOGIN.test(login)) {

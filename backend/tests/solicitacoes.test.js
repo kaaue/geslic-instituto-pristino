@@ -14,7 +14,7 @@ async function criarSegundoOperador() {
   const { gerarHashSenha } = require('../src/utils/senha');
   await t.sql(
     `INSERT INTO usuario (id_perfil, nome, login, email, senha_hash, situacao)
-     SELECT id_perfil, 'Marina Castro Lima', 'marina.lima', 'marina.lima@pristino.org.br', ?, 'ativo'
+     SELECT id_perfil, 'Marina Castro Lima', 'marina.lima', 'marina.lima@institutopristino.org.br', ?, 'ativo'
        FROM perfil WHERE nome = 'Operador'`, [gerarHashSenha(t.SENHAS.teste)]);
   return t.entrar('marina.lima', t.SENHAS.teste);
 }
